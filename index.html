@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carnet de guitare</title>
+<meta name="description" content="Apprendre la guitare classique pas à pas : leçons, Note Drop, chansons, métronome et suivi de progression.">
+<meta name="theme-color" content="#14100d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Guitare">
+<link rel="preload" href="fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="logo"><img src="icons/icon-192.png" alt="">Carnet de guitare</div>
+      <a class="navi" href="#accueil" data-v="accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><span>Aujourd'hui</span></a>
+      <a class="navi" href="#parcours" data-v="parcours"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V6.5A1.5 1.5 0 0 1 6.5 5H12v14H6.5A1.5 1.5 0 0 0 5 20.5M12 5h5.5A1.5 1.5 0 0 1 19 6.5V19h-5.5A1.5 1.5 0 0 0 12 20.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><span>Parcours</span></a>
+      <a class="navi" href="#notedrop" data-v="notedrop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18M3 20h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="11" r="2.6" fill="currentColor"/><circle cx="15" cy="5.5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".5"/></svg><span>Note Drop</span></a>
+      <a class="navi" href="#chansons" data-v="chansons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="16.5" cy="16" r="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/></svg><span>Mes chansons</span></a>
+      <a class="navi" href="#bibliotheque" data-v="bibliotheque"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M9 4v16M13.5 4.5l4.5 15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span>Bibliothèque</span></a>
+      <a class="navi" href="#pratique" data-v="pratique"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 9v4l2.5 2M10 3h4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span>Séances</span></a>
+      <a class="navi" href="#outils" data-v="outils"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M12 4v16M18 4v16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><rect x="3.8" y="13" width="4.4" height="3" rx="1.2" fill="currentColor"/><rect x="9.8" y="7" width="4.4" height="3" rx="1.2" fill="currentColor"/><rect x="15.8" y="11" width="4.4" height="3" rx="1.2" fill="currentColor"/></svg><span>Outils</span></a>
+    <div class="sp"></div>
+      <a class="navi" href="#reglages" data-v="reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span>Réglages</span></a>
+  </aside>
+  <div>
+    <header class="mtop"><img src="icons/icon-192.png" alt="">Carnet de guitare</header>
+    <main class="wrap" id="app"></main>
+  </div>
+</div>
+<nav class="tabbar" aria-label="Navigation">
+  <a href="#accueil" data-v="accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><span>Accueil</span></a>
+  <a href="#parcours" data-v="parcours"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V6.5A1.5 1.5 0 0 1 6.5 5H12v14H6.5A1.5 1.5 0 0 0 5 20.5M12 5h5.5A1.5 1.5 0 0 1 19 6.5V19h-5.5A1.5 1.5 0 0 0 12 20.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><span>Parcours</span></a>
+  <a href="#notedrop" data-v="notedrop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18M3 20h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="11" r="2.6" fill="currentColor"/><circle cx="15" cy="5.5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".5"/></svg><span>Drop</span></a>
+  <a href="#chansons" data-v="chansons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="16.5" cy="16" r="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/></svg><span>Chansons</span></a>
+  <a href="#plus" data-v="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18" cy="12" r="1.8" fill="currentColor"/></svg><span>Plus</span></a>
+</nav>
+<div class="dock" id="dock"></div>
+<noscript><p style="padding:20px">Active JavaScript pour utiliser le carnet.</p></noscript>
+<script src="js/content.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
