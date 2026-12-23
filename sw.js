@@ -1,6 +1,6 @@
 /* Service worker : garde l'appli en cache pour qu'elle marche sans connexion.
    Après chaque modification des fichiers, augmente VERSION pour que les appareils se mettent à jour. */
-const VERSION = "guitare-v1";
+const VERSION = "guitare-v2";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest", "./css/app.css", "./js/content.js", "./js/app.js",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-32.png",
