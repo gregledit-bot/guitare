@@ -625,43 +625,68 @@ const DROPS=[
  {id:"d-vide",cat:"Échauffement",t:"Cordes à vide en butée",bpm:70,tab:()=>lessonTab("l5",2),lesson:"l5"},
  {id:"d-spider",cat:"Échauffement",t:"L'araignée",bpm:60,tab:()=>lessonTab("l13",0)+" | "+lessonTab("l13",1),lesson:"l13"},
  {id:"d-gamme",cat:"Échauffement",t:"Gamme de Do majeur",bpm:66,tab:()=>lessonTab("l19",0),lesson:"l19"},
- {id:"d-arp",cat:"Échauffement",t:"Arpèges p-i-m-a",bpm:72,tab:()=>lessonTab("l17",0)+" | "+lessonTab("l17",1),lesson:"l17"},
+ {id:"d-arp",cat:"Échauffement",t:"Arpèges p-i-m-a",bpm:72,barChords:["Em","Am","Em","Am"],tab:()=>lessonTab("l17",0)+" | "+lessonTab("l17",1),lesson:"l17"},
  {id:"d-lune",cat:"Mélodies",t:"Au clair de la lune",bpm:84,tab:()=>lessonTab("l10",1),lesson:"l10"},
  {id:"d-jacques",cat:"Mélodies",t:"Frère Jacques",bpm:84,tab:()=>lessonTab("l11",1),lesson:"l11"},
  {id:"d-ode",cat:"Mélodies",t:"Ode à la joie",bpm:80,tab:()=>lessonTab("l15",0)+" | "+lessonTab("l15",1),lesson:"l15"},
  {id:"d-romance",cat:"Classique",t:"Romance (8 mesures)",bpm:54,tab:()=>lessonTab("l21",0)+" | "+lessonTab("l21",1),lesson:"l21"},
- {id:"d-riptide",cat:"Tes chansons",t:"Riptide · rythme du couplet",bpm:80,strum:{pat:"D-D--UDU",ch:["Am","G","C","C"],reps:2},lesson:"s3"},
- {id:"d-riptide2",cat:"Tes chansons",t:"Riptide · rythme du refrain",bpm:80,strum:{pat:"D-DU-UDU",ch:["Am","G","C","C"],reps:2},lesson:"s3"},
- {id:"d-perfect",cat:"Tes chansons",t:"Perfect · balancement",bpm:63,strum:{pat:"D--D--D--D--",ch:["G(4)","Em7","Cadd9","D"],reps:2},lesson:"p2"},
- {id:"d-perfect-arp",cat:"Tes chansons",t:"Perfect · couplet en arpèges",bpm:60,tab:()=>lessonTab("p3",0)+" | "+lessonTab("p3",1),lesson:"p3"},
- {id:"d-vent",cat:"Tes chansons",t:"Le vent nous portera · grille",bpm:84,strum:{pat:"D-D-DUDU",ch:["Em","Em","Em","Em","D","D","Em","Em"],reps:1}}
+ {id:"d-riptide",cat:"Tes chansons",t:"Riptide · rythme du couplet",bpm:80,song:"riptide",strum:{pat:"D-D--UDU",ch:["Am","G","C","C"],reps:2},lesson:"s3"},
+ {id:"d-riptide2",cat:"Tes chansons",t:"Riptide · rythme du refrain",bpm:80,song:"riptide",strum:{pat:"D-DU-UDU",ch:["Am","G","C","C"],reps:2},lesson:"s3"},
+ {id:"d-perfect",cat:"Tes chansons",t:"Perfect · balancement",bpm:63,song:"perfect",strum:{pat:"D--D--D--D--",ch:["G(4)","Em7","Cadd9","D"],reps:2},lesson:"p2"},
+ {id:"d-perfect-arp",cat:"Tes chansons",t:"Perfect · couplet en arpèges",bpm:60,barChords:["G(4)","Em7","Cadd9","D"],song:"perfect",tab:()=>lessonTab("p3",0)+" | "+lessonTab("p3",1),lesson:"p3"},
+ {id:"d-vent",cat:"Tes chansons",t:"Le vent nous portera · grille",bpm:84,song:"vent",strum:{pat:"D-D-DUDU",ch:["Em","Em","Em","Em","D","D","Em","Em"],reps:1}}
 ];
+/* Paroles du domaine public, découpées en syllabes (une syllabe = une note de la tablature) */
+const LYRICS={
+ "d-lune":{src:"Chanson traditionnelle française",lines:["Au clair de la lu-ne, mon a-mi Pier-rot,","Prê-te-moi ta plu-me pour é-crire un mot."]},
+ "d-jacques":{src:"Chanson traditionnelle",lines:["Frè-re Jac-ques, Frè-re Jac-ques,","Dor-mez-vous ? Dor-mez-vous ?","Son-nez les ma-ti-nes, Son-nez les ma-ti-nes,","Ding, ding, dong ! Ding, ding, dong !"]},
+ "d-ode":{src:"Texte original de Friedrich Schiller (1785), chanté en allemand dans la 9e symphonie",lines:["Freu-de, schö-ner Göt-ter-fun-ken,","Toch-ter aus E-ly-si-um,","Wir be-tre-ten feu-er-trun-ken,","Himm-li-sche, dein Hei-lig-tum !"]}
+};
+function sylls(line){const out=[]; line.split(" ").forEach(w=>{ if(/^[?!:;»]+$/.test(w)&&out.length){out[out.length-1].t+="\u00a0"+w; return;} const p=w.split("-"); p.forEach((s,i)=>out.push({t:s+(i<p.length-1?"-":""),end:i===p.length-1}));}); return out;}
+/* Doigté de la main gauche : d'après l'accord quand on le connaît, sinon par position (un doigt par case) */
+function fingerFor(list,barChords){
+  let pos=1;
+  list.forEach(e=>{
+    if(e.f===0){e.fg=0; return;}
+    const ch=barChords&&barChords[e.bar%barChords.length], c=ch&&CHORDS[ch];
+    if(c&&c.f[6-e.s]===e.f&&c.d[6-e.s]){e.fg=c.d[6-e.s]; return;}
+    if(e.f<pos||e.f>pos+3) pos=e.f<=4?1:Math.max(1,e.f-3);
+    e.fg=e.f-pos+1;
+  });
+}
 function buildDrop(d){
-  const ev=[]; let b=0;
+  const ev=[], shapes=[], lane=[], cols=[], bars=[]; let b=0;
   if(d.strum){
     const n=d.strum.pat.length, slot=4/n;
     for(let r=0;r<(d.strum.reps||1);r++) d.strum.ch.forEach(ch=>{
-      const c=CHORDS[ch];
+      const c=CHORDS[ch]; bars.push({b,ch}); cols.push({bar:true,b});
+      c.f.forEach((f,k)=>{ if(f<0) return; shapes.push({b,s:6-k,f,fg:f?c.d[k]:0,dur:4,ch}); });
       [...d.strum.pat].forEach((p,i)=>{
         if(p!=="D"&&p!=="U") return;
-        let ns=c.f.map((f,k)=>({s:6-k,f})).filter(x=>x.f>=0); if(p==="U") ns=ns.slice(-4).reverse();
-        const g=b+i*slot;
+        const g=b+i*slot; let ns=c.f.map((f,k)=>({s:6-k,f})).filter(x=>x.f>=0); if(p==="U") ns=ns.slice(-4).reverse();
         ns.forEach((x,k)=>ev.push({b:g+k*0.025,s:x.s,f:x.f,lab:p==="D"?"↓":"↑",dur:Math.max(slot,0.5),ch,grp:g,strum:true}));
+        lane.push({b:g,txt:p==="D"?"↓":"↑",down:p==="D",ch});
+        const fr={}; ns.forEach(x=>fr[x.s]=x.f); cols.push({b:g,fr,lab:p==="D"?"↓":"↑",ch});
       });
       b+=4;
     });
   }else{
+    let bar=0; bars.push({b:0}); cols.push({bar:true,b:0});
     parseTab(d.tab()).forEach(tok=>{
-      if(tok.bar) return;
-      const ns=[...tok.notes].sort((a,c)=>c.s-a.s);
-      ns.forEach((x,k)=>ev.push({b:b+(ns.length>2?k*0.025:0),s:x.s,f:x.f,lab:tok.label.length===ns.length?tok.label[k]:tok.label,dur:tok.dur,grp:b}));
+      if(tok.bar){ if(cols.length&&!cols[cols.length-1].bar){bar++; bars.push({b}); cols.push({bar:true,b});} return; }
+      const ns=[...tok.notes].sort((a,c)=>c.s-a.s); const fr={};
+      ns.forEach((x,k)=>{fr[x.s]=x.f; const e={b:b+(ns.length>2?k*0.025:0),s:x.s,f:x.f,lab:tok.label.length===ns.length?tok.label[k]:tok.label,dur:tok.dur,grp:b,bar}; ev.push(e); shapes.push(e);});
+      lane.push({b,txt:tok.label||"•"}); cols.push({b,fr,lab:tok.label});
       b+=tok.dur;
     });
+    fingerFor(ev,d.barChords);
   }
-  ev.sort((a,c)=>a.b-c.b);
-  return {ev,len:b};
+  ev.sort((a,c)=>a.b-c.b); shapes.sort((a,c)=>a.b-c.b);
+  /* changements d'accord (pour suivre les paroles collées par l'utilisateur) */
+  const changes=[]; bars.forEach(x=>{ if(x.ch&&(!changes.length||changes[changes.length-1].ch!==x.ch)) changes.push(x); });
+  return {ev,len:b,shapes,lane,cols,bars,changes};
 }
-const ND={sel:"d-ode",ev:[],len:0,bpm:80,speed:1,mode:"watch",sound:true,names:false,loop:false,playing:false,waiting:false,posB:0,t0:0,raf:0,next:0,lit:0,stepIdx:0,hits:[],cv:null,acks:0,groups:0,info:"",fmax:4};
+const ND={sel:"d-ode",ev:[],len:0,bpm:80,speed:1,mode:"watch",sound:true,names:false,loop:false,playing:false,waiting:false,posB:0,t0:0,raf:0,next:0,lit:0,stepIdx:0,hits:[],cv:null,acks:0,groups:0,info:"",fmax:4,shapes:[],lane:[],cols:[],bars:[],changes:[],labelMode:"doigt",tabI:-2,lyrI:-2,chI:-2};
 const ndSpb=()=>60/(ND.bpm*ND.speed);
 const ndLook=()=>2.4/ndSpb();
 function ndNow(){return (ND.playing&&!ND.waiting)?ND.posB+(performance.now()-ND.t0)/1000/ndSpb():ND.posB;}
@@ -669,9 +694,9 @@ function ndIndexFrom(b){const i=ND.ev.findIndex(e=>e.b>=b-1e-6); return i<0?ND.e
 function ndLoad(id){
   ndHalt();
   const d=DROPS.find(x=>x.id===id)||DROPS[0]; ND.sel=d.id; ND.bpm=d.bpm;
-  const r=buildDrop(d); ND.ev=r.ev; ND.len=r.len;
-  ND.fmax=Math.max(4,...ND.ev.map(e=>e.f));
-  ND.groups=new Set(ND.ev.map(e=>e.grp)).size;
+  const r=buildDrop(d); ND.ev=r.ev; ND.len=r.len; ND.shapes=r.shapes; ND.lane=r.lane; ND.cols=r.cols; ND.bars=r.bars; ND.changes=r.changes; ND.strum=!!d.strum; ND.slots=d.strum?d.strum.pat.length:0; ND.drop=d;
+  ND.fmax=Math.max(4,...ND.ev.map(e=>e.f)); ND.tabI=ND.lyrI=ND.chI=-2;
+  ND.groups=new Set(ND.ev.map(e=>e.grp)).size; ND.lane=ND.lane||[];
   ndReset();
 }
 function ndReset(){ND.posB=-ndLook()*0.85; ND.hits=[]; NDR.parts=[]; NDR.vib={}; ND.acks=0; ND.waiting=false; ND.next=0; ND.lit=0; ND.stepIdx=0; ND.info="";}
@@ -728,7 +753,7 @@ function ndSize(){
   const cv=ND.cv; if(!cv) return;
   const dpr=Math.min(window.devicePixelRatio||1,2), w=cv.parentElement.clientWidth;
   const fs=document.fullscreenElement===cv.parentElement;
-  const h=fs?window.innerHeight:Math.round(Math.min(560,Math.max(390,w*0.68)));
+  const h=fs?window.innerHeight:Math.round(Math.min(600,Math.max(430,w*0.72)));
   cv.style.height=h+"px"; cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
   NDR.key=""; ndDraw(ndNow());
 }
@@ -743,7 +768,8 @@ function ndGeom(W,H){
   const rowY=s=>neckTop+(s-0.5)*rowH;
   const minCol=fretX(fmax)-fretX(fmax-1);
   const r=Math.max(8,Math.min(rowH*0.42,15,minCol*0.62+4));
-  return {fmax,x0,right,neckTop,neckBot,rowH,openW,nutX,fretX,colX,rowY,r};
+  const laneTop=10, laneBot=10+Math.round(Math.max(54,Math.min(74,neckTop*0.3)));
+  return {fmax,x0,right,neckTop,neckBot,rowH,openW,nutX,fretX,colX,rowY,r,laneTop,laneBot};
 }
 function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 function seeded(n){let s=n>>>0; return ()=>((s=(s*1664525+1013904223)>>>0)/4294967296);}
@@ -794,7 +820,7 @@ function ndStatic(W,H){
   const spot=x.createRadialGradient(W*0.55,G.neckTop,10,W*0.55,G.neckTop,W*0.8); spot.addColorStop(0,"rgba(255,214,160,.10)"); spot.addColorStop(1,"rgba(255,214,160,0)"); x.fillStyle=spot; x.fillRect(0,0,W,H);
   /* guides de chute, un par position de doigt */
   x.strokeStyle="rgba(255,255,255,.045)"; x.lineWidth=1;
-  for(let f=0;f<=G.fmax;f++){const cx=Math.round(G.colX(f))+.5; x.beginPath(); x.moveTo(cx,8); x.lineTo(cx,G.neckTop-14); x.stroke();}
+  for(let f=0;f<=G.fmax;f++){const cx=Math.round(G.colX(f))+.5; x.beginPath(); x.moveTo(cx,G.laneBot+6); x.lineTo(cx,G.neckTop-14); x.stroke();}
   const top=G.neckTop-12, bot=G.neckBot+12, nh=bot-top;
   /* tête (zone à vide) */
   const hd=x.createLinearGradient(0,top,0,bot); hd.addColorStop(0,"#1f150e"); hd.addColorStop(0.5,"#2c1d13"); hd.addColorStop(1,"#1a110b");
@@ -883,23 +909,23 @@ function ndDraw(nowB){
   ndEnsure(W,H); const G=NDR.G, r=NDR.r, now=performance.now();
   x.setTransform(1,0,0,1,0,0); x.drawImage(NDR.bg,0,0);
   x.setTransform(d,0,0,d,0,0);
-  const look=ndLook(), ev=ND.ev, lab=e=>ND.names?noteName(e.s,e.f):String(e.f);
+  const look=ndLook(), sh=ND.shapes, lab=ndLabel;
   const pad=3, half=r+pad;
+  const held=[], falling=[];
+  for(const e of sh){const t=e.b-nowB; if(t>0&&t<=look) falling.push(e); else if(t<=0&&-t<Math.max(e.dur,0.6)) held.push(e);}
   /* repères d'arrivée : un anneau s'allume quand la note approche */
-  for(let i=Math.max(0,ND.lit-2);i<ev.length;i++){const e=ev[i], dt=e.b-nowB; if(dt>look*0.55) break; if(dt<=0) continue;
-    const p=1-dt/(look*0.55); x.strokeStyle=STR_COL[e.s]; x.globalAlpha=0.15+0.55*p; x.lineWidth=1.5; x.beginPath(); x.arc(G.colX(e.f),G.rowY(e.s),r*(1.7-0.6*p),0,7); x.stroke();}
+  for(const e of falling){const dt=e.b-nowB; if(dt>look*0.55) continue; const p=1-dt/(look*0.55);
+    x.strokeStyle=STR_COL[e.s]; x.globalAlpha=0.15+0.55*p; x.lineWidth=1.5; x.beginPath(); x.arc(G.colX(e.f),G.rowY(e.s),r*(1.7-0.6*p),0,7); x.stroke();}
   x.globalAlpha=1;
-  /* lueur des notes en train de sonner (sous les cordes) */
-  for(let i=Math.max(0,ND.lit-40);i<ND.lit&&i<ev.length;i++){const e=ev[i], age=nowB-e.b, dur=Math.max(e.dur,0.6); if(age<0||age>dur) continue;
-    const gl=glowSprite(e.s), a=1-age/dur*0.6; x.globalAlpha=a; x.drawImage(gl,G.colX(e.f)-gl.width/d/2,G.rowY(e.s)-gl.height/d/2,gl.width/d,gl.height/d);}
+  /* lueur sous les doigts posés */
+  for(const e of held){const age=nowB-e.b, dur=Math.max(e.dur,0.6), gl=glowSprite(e.s); x.globalAlpha=ND.strum?0.55:1-age/dur*0.6; x.drawImage(gl,G.colX(e.f)-gl.width/d/2,G.rowY(e.s)-gl.height/d/2,gl.width/d,gl.height/d);}
   x.globalAlpha=1;
   ndStrings(x,W,now);
   /* doigts posés */
-  for(let i=Math.max(0,ND.lit-40);i<ND.lit&&i<ev.length;i++){const e=ev[i], age=nowB-e.b, dur=Math.max(e.dur,0.6); if(age<0||age>dur) continue;
-    const sp=labelSprite(e.s,lab(e)), sq=age<0.12?1-0.18*Math.sin(age/0.12*Math.PI):1, sw=sp.width/d, sh=sp.height/d*sq;
-    x.drawImage(sp,G.colX(e.f)-sw/2,G.rowY(e.s)-sh/2,sw,sh);}
+  for(const e of held){const age=nowB-e.b, sp=labelSprite(e.s,lab(e)), sq=age<0.12?1-0.18*Math.sin(age/0.12*Math.PI):1, sw=sp.width/d, shh=sp.height/d*sq;
+    x.drawImage(sp,G.colX(e.f)-sw/2,G.rowY(e.s)-shh/2,sw,shh);}
   /* ondes d'impact */
-  for(const h of ND.hits){const a=(now-h.t)/600; if(a>1||a<0) continue; x.strokeStyle=STR_COL[h.e.s]; x.globalAlpha=(1-a)*0.9; x.lineWidth=2*(1-a)+0.5; x.beginPath(); x.arc(G.colX(h.e.f),G.rowY(h.e.s),r+a*28,0,7); x.stroke();}
+  for(const h of ND.hits){const a=(now-h.t)/600; if(a>1||a<0) continue; x.strokeStyle=STR_COL[h.e.s]; x.globalAlpha=(1-a)*(h.e.strum?0.45:0.9); x.lineWidth=2*(1-a)+0.5; x.beginPath(); x.arc(G.colX(h.e.f),G.rowY(h.e.s),r+a*(h.e.strum?14:28),0,7); x.stroke();}
   x.globalAlpha=1;
   /* éclats */
   const dt=Math.min(0.05,(now-(NDR.last||now))/1000); NDR.last=now;
@@ -907,37 +933,118 @@ function ndDraw(nowB){
     p.vy+=260*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; x.globalAlpha=1-age/p.life; x.fillStyle=STR_COL[p.s]; x.fillRect(p.x-1.2,p.y-1.2,2.4,2.4);}
   x.globalAlpha=1;
   /* notes qui tombent : chute accélérée, comme un objet qu'on lâche */
-  let start=ND.lit; while(start>0&&ev[start-1].b>nowB) start--;
-  for(let i=ev.length-1;i>=start;i--){
-    const e=ev[i], t=e.b-nowB; if(t<=0||t>look) continue;
-    const cx=G.colX(e.f), yL=G.rowY(e.s), p=1-t/look, y=-half+(yL+half)*(p*p*0.55+p*0.45);
-    const tr=trailSprite(e.s), th=Math.min(110,Math.max(18,(e.dur/look)*(yL+half)*1.2));
-    x.drawImage(tr,cx-r*0.42,y-th,r*0.84,th);
+  const y0=G.laneBot+4-half;
+  for(let i=falling.length-1;i>=0;i--){
+    const e=falling[i], t=e.b-nowB;
+    const cx=G.colX(e.f), yL=G.rowY(e.s), p=1-t/look, y=y0+(yL-y0)*(p*p*0.55+p*0.45);
+    if(!ND.strum){const tr=trailSprite(e.s), th=Math.min(110,Math.max(18,(e.dur/look)*(yL-y0)*1.2)); x.save(); x.beginPath(); x.rect(0,G.laneBot+2,W,H); x.clip(); x.drawImage(tr,cx-r*0.42,y-th,r*0.84,th); x.restore();}
     if(p>0.6){x.globalAlpha=(p-0.6)*0.9; x.fillStyle="#000"; x.beginPath(); x.ellipse(cx,yL+2,r*(0.5+0.5*(p-0.6)/0.4),r*0.35,0,0,7); x.fill(); x.globalAlpha=1;}
+    if(y<G.laneBot-half) continue;
     const sp=labelSprite(e.s,lab(e)); x.drawImage(sp,cx-sp.width/d/2,y-sp.height/d/2,sp.width/d,sp.height/d);
-    if(e.lab&&!e.strum&&r>=11){x.fillStyle="rgba(255,255,255,.8)"; x.font="600 10px Figtree, system-ui, sans-serif"; x.textAlign="left"; x.textBaseline="middle"; x.fillText(e.lab,cx+r+4,y);}
   }
+  ndLane(x,W,nowB);
   /* progression + messages */
   x.fillStyle="rgba(255,255,255,.08)"; x.fillRect(0,0,W,3);
   const pg=x.createLinearGradient(0,0,W,0); pg.addColorStop(0,"#ee9b5c"); pg.addColorStop(1,"#f6d55c"); x.fillStyle=pg; x.fillRect(0,0,W*Math.max(0,Math.min(1,nowB/ND.len)),3);
   x.textAlign="center"; x.textBaseline="middle";
-  if(ND.waiting){x.fillStyle="rgba(10,14,12,.78)"; rr(x,W/2-155,G.neckTop*0.33-20,310,40,20); x.fill(); x.fillStyle="#f6d55c"; x.font="600 14px Figtree, system-ui, sans-serif"; x.fillText("Joue la note, puis touche l'écran",W/2,G.neckTop*0.33);}
-  else if(!ND.playing){x.fillStyle="rgba(10,14,12,.6)"; rr(x,W/2-130,G.neckTop*0.38-20,260,40,20); x.fill(); x.fillStyle="rgba(240,236,228,.95)"; x.font="600 15px Figtree, system-ui, sans-serif";
-    x.fillText(nowB>ND.len?"Bravo ! Touche ▶ pour rejouer":"Touche ▶ pour lancer",W/2,G.neckTop*0.38);}
+  if(ND.waiting){x.fillStyle="rgba(10,14,12,.78)"; const my=(G.laneBot+G.neckTop)/2; rr(x,W/2-155,my-20,310,40,20); x.fill(); x.fillStyle="#f6d55c"; x.font="600 14px Figtree, system-ui, sans-serif"; x.fillText(ND.strum?"Gratte, puis touche l'écran":"Joue la note, puis touche l'écran",W/2,my);}
+  else if(!ND.playing){x.fillStyle="rgba(10,14,12,.6)"; const my=(G.laneBot+G.neckTop)/2; rr(x,W/2-130,my-20,260,40,20); x.fill(); x.fillStyle="rgba(240,236,228,.95)"; x.font="600 15px Figtree, system-ui, sans-serif";
+    x.fillText(nowB>ND.len?"Bravo ! Touche ▶ pour rejouer":"Touche ▶ pour lancer",W/2,my);}
   /* les vibrations et éclats continuent quelques instants après une pause */
   if(!ND.playing&&!ND.raf2&&(NDR.parts.length||Object.values(NDR.vib).some(v=>now-v.t<1600))){ND.raf2=requestAnimationFrame(()=>{ND.raf2=0; if(!ND.playing) ndDraw(ndNow());});}
 }
+
+/* Ce qu'affichent les billes : numéro de doigt (par défaut), case ou nom de note */
+function ndLabel(e){ if(ND.labelMode==="case") return String(e.f); if(ND.labelMode==="note") return noteName(e.s,e.f); return String(e.fg||0); }
+const RH_COL={p:"#c792ea",i:"#57c4e5",m:"#8fd16a",a:"#f6d55c"};
+/* Bande « main droite » : le rythme défile vers la gauche et se joue sur la ligne */
+function ndLane(x,W,nowB){
+  const G=NDR.G, top=G.laneTop, bot=G.laneBot, h=bot-top, L=8, R=W-8;
+  x.fillStyle="rgba(8,11,10,.72)"; rr(x,L,top,R-L,h,12); x.fill();
+  x.strokeStyle="rgba(255,255,255,.08)"; x.lineWidth=1; rr(x,L+.5,top+.5,R-L-1,h-1,12); x.stroke();
+  const px=Math.max(46,Math.min(120,(R-L)/7)), play=L+Math.max(100,(R-L)*0.22), X=b=>play+(b-nowB)*px, cy=top+h*0.56;
+  x.save(); rr(x,L,top,R-L,h,12); x.clip();
+  /* temps et mesures */
+  const b0=Math.floor(nowB-(play-L)/px)-1, b1=Math.ceil(nowB+(R-play)/px)+1;
+  x.textAlign="center"; x.textBaseline="middle";
+  for(let k=b0;k<=b1;k++){const xx=X(k); x.fillStyle="rgba(255,255,255,.10)"; x.fillRect(xx,top+16,1,h-22);
+    if(ND.strum){x.fillStyle="rgba(200,208,204,.55)"; x.font="600 10px Figtree, system-ui, sans-serif"; x.fillText(String(((k%4)+4)%4+1),xx,bot-7);
+      if(ND.slots===8){x.fillStyle="rgba(200,208,204,.3)"; x.fillText("et",X(k+0.5),bot-7);}
+      else if(ND.slots===12){x.fillStyle="rgba(200,208,204,.3)"; x.fillText("·",X(k+1/3),bot-7); x.fillText("·",X(k+2/3),bot-7);}}}
+  for(const br of ND.bars){const xx=X(br.b); if(xx<L-60||xx>R+10) continue; x.fillStyle="rgba(255,255,255,.28)"; x.fillRect(xx-0.5,top+4,1.5,h-8);
+    if(br.ch){x.fillStyle="#f4ece3"; x.font="800 13px 'Bricolage Grotesque', Figtree, sans-serif"; x.textAlign="left"; x.fillText(br.ch,xx+5,top+11); x.textAlign="center";}}
+  /* coups de main droite */
+  for(const it of ND.lane){const xx=X(it.b); if(xx<L-20||xx>R+20) continue;
+    const dtb=it.b-nowB, near=Math.abs(dtb)<0.12, past=dtb<-0.12;
+    x.globalAlpha=past?0.3:1;
+    if(ND.strum){const col=it.down?"#ee9b5c":"#57c4e5", sz=near?26:20;
+      if(near){x.fillStyle=col+"40"; x.beginPath(); x.arc(xx,cy,17,0,7); x.fill();}
+      x.fillStyle=col; x.font=`800 ${sz}px Figtree, system-ui, sans-serif`; x.fillText(it.txt,xx,cy);}
+    else{const t=it.txt||"•", col=RH_COL[t[0]]||"#e7eeea", rad=near?12:10;
+      x.fillStyle=near?col:col+"33"; x.beginPath(); x.arc(xx,cy,rad,0,7); x.fill(); x.strokeStyle=col; x.lineWidth=1.5; x.stroke();
+      x.fillStyle=near?"#14100d":col; x.font=`800 ${t.length>2?9:12}px Figtree, system-ui, sans-serif`; x.fillText(t,xx,cy+0.5);}
+  }
+  x.globalAlpha=1; x.restore();
+  /* ligne de jeu */
+  const pg=x.createLinearGradient(play-10,0,play+10,0); pg.addColorStop(0,"rgba(246,213,92,0)"); pg.addColorStop(0.5,"rgba(246,213,92,.35)"); pg.addColorStop(1,"rgba(246,213,92,0)");
+  x.fillStyle=pg; x.fillRect(play-10,top+2,20,h-4); x.fillStyle="#f6d55c"; x.fillRect(play-1,top+3,2,h-6);
+  x.fillStyle="rgba(8,11,10,.85)"; rr(x,L+4,top+3,80,16,8); x.fill();
+  x.fillStyle="rgba(231,238,234,.8)"; x.font="700 10px Figtree, system-ui, sans-serif"; x.textAlign="left"; x.fillText("MAIN DROITE",L+11,top+11.5);
+}
 function ndInfo(nowB){
+  ndPanels(nowB);
   const el=document.getElementById("ndinfo"); if(!el) return;
-  let cur=null; for(let i=ND.lit-1;i>=0;i--){const e=ND.ev[i]; if(e.b<=nowB){cur=e; break;}}
-  const nxt=ND.ev[ND.lit];
-  const desc=e=>{ if(!e) return "—";
-    if(e.strum) return `Accord <b>${esc(e.ch)}</b> · ${e.lab==="↓"?"vers le bas":"vers le haut"}`;
-    const notes=ND.ev.filter(x=>x.grp===e.grp);
-    return notes.map(x=>`<span style="color:${STR_COL[x.s]}">●</span> corde ${x.s} (${STR_NAME[x.s]}) · ${x.f===0?"à vide":"case "+x.f+(x.f<=4?" · doigt "+x.f:"")} · <b>${noteName(x.s,x.f)}</b>${x.lab?" · "+x.lab:""}`).join("<br>");
-  };
-  const html=`<div><span class="small muted">Maintenant</span><div>${desc(cur)}</div></div><div><span class="small muted">Ensuite</span><div>${desc(nxt)}</div></div>${ND.mode==="step"?`<div><span class="small muted">Notes jouées</span><div><b>${ND.acks}</b> / ${ND.groups}</div></div>`:""}`;
+  let li=-1; for(let i=0;i<ND.lane.length;i++){ if(ND.lane[i].b<=nowB+1e-6) li=i; else break; }
+  const cur=ND.lane[li], nxt=ND.lane[li+1];
+  const fingers=b=>ND.shapes.filter(e=>Math.abs(e.b-b)<1e-6||(ND.strum&&e.b<=b+1e-6&&b<e.b+e.dur));
+  const lh=list=>list.length?list.map(e=>`<span style="color:${STR_COL[e.s]}">●</span> ${e.f===0?`corde ${e.s} à vide`:`<b>doigt ${e.fg}</b> · corde ${e.s} · case ${e.f}`}${ND.strum?"":` · ${noteName(e.s,e.f)}`}`).join("<br>"):"—";
+  const rh=it=>!it?"—":ND.strum?`<b style="font-size:1.3em;color:${it.down?"#ee9b5c":"#57c4e5"}">${it.txt}</b> ${it.down?"vers le bas":"vers le haut"} · accord <b>${esc(it.ch)}</b>`:`<b>${esc(it.txt)}</b>${it.txt&&it.txt!=="•"?" ("+[...it.txt].map(c=>({p:"pouce",i:"index",m:"majeur",a:"annulaire"})[c]||c).join(" + ")+")":""}`;
+  const html=`<div><span class="small muted">Main droite · maintenant</span><div>${rh(cur)}</div><span class="small muted">ensuite</span><div>${rh(nxt)}</div></div>
+   <div><span class="small muted">Main gauche · maintenant</span><div>${cur?lh(fingers(cur.b)):"—"}</div></div>
+   ${ND.mode==="step"?`<div><span class="small muted">Coups joués</span><div><b>${ND.acks}</b> / ${ND.groups}</div></div>`:""}`;
   if(html!==ND.info){ND.info=html; el.innerHTML=html;}
+}
+/* Tablature qui défile + paroles synchronisées */
+function ndTabHTML(){
+  const cols=ND.cols; if(!cols.length) return "";
+  let h=`<div class="tcol tlab"><span class="tl"> </span>${[1,2,3,4,5,6].map(s=>`<span style="color:${STR_COL[s]}">${STR_LET[s]}</span>`).join("")}</div>`;
+  cols.forEach((c,i)=>{ if(c.bar){h+=`<div class="tbar"></div>`; return;}
+    h+=`<div class="tcol" data-i="${i}"><span class="tl">${esc(c.lab||"")}</span>${[1,2,3,4,5,6].map(s=>`<span>${c.fr[s]!==undefined?c.fr[s]:""}</span>`).join("")}</div>`;});
+  return h;
+}
+function ndLyricsHTML(){
+  const d=ND.drop; if(!d) return "";
+  const L=LYRICS[d.id];
+  if(L){ let k=0; return `<div class="lyr">${L.lines.map(l=>`<p>${sylls(l).map(sy=>`<span class="sy" data-k="${k++}">${esc(sy.t)}</span>${sy.end?" ":""}`).join("")}</p>`).join("")}</div><p class="small muted">${esc(L.src)} · une syllabe par note.</p>`; }
+  if(d.song){
+    const txt=(S.lyrics||{})[d.song]||"", info=S.songs.find(x=>x.id===d.song)||{t:d.t,a:""};
+    let k=0; const body=txt?`<div class="lyr chordpro">${txt.split("\n").map(l=>`<p>${esc(l).replace(/\[([^\]]+)\]/g,(m,c)=>`<span class="cp" data-c="${k++}">${c}</span>`)||"&nbsp;"}</p>`).join("")}</div>`:"";
+    return `${body}<p class="small muted">${txt?"L'accord en cours est surligné dans tes paroles.":"Les paroles de cette chanson sont protégées par le droit d'auteur, je ne peux pas les fournir. Colle-les ici depuis ton site de paroles, avec les accords entre crochets, par exemple <code>[Am]Première ligne [G]suite</code> : l'appli surlignera l'accord en cours."}</p>
+     <div class="row"><button class="btn small ghost" id="lyredit">${txt?"Modifier mes paroles":"✎ Coller mes paroles"}</button><a class="btn small ghost" href="${ugLink(info.t,info.a)}" target="_blank" rel="noopener">Paroles et accords ↗</a></div>
+     <div id="lyrbox" hidden><textarea id="lyrtxt" rows="8" placeholder="[Am]Paroles... [G]suite...">${esc(txt)}</textarea><div class="row" style="margin-top:8px"><button class="btn small" id="lyrsave">Enregistrer</button></div></div>`;
+  }
+  return `<p class="small muted">Morceau instrumental : pas de paroles.</p>`;
+}
+function ndPanelsInit(){
+  const t=document.getElementById("ndtab"), l=document.getElementById("ndlyr"); if(!t||!l) return;
+  t.innerHTML=ndTabHTML(); l.innerHTML=ndLyricsHTML(); ND.tabI=ND.lyrI=ND.chI=-2;
+  const ed=document.getElementById("lyredit"); if(ed) ed.onclick=()=>{const bx=document.getElementById("lyrbox"); bx.hidden=!bx.hidden;};
+  const sv=document.getElementById("lyrsave"); if(sv) sv.onclick=()=>{S.lyrics=S.lyrics||{}; S.lyrics[ND.drop.song]=document.getElementById("lyrtxt").value.slice(0,8000); save(); toast("Paroles enregistrées sur cet appareil"); ndPanelsInit(); ndPanels(ndNow());};
+}
+function ndPanels(nowB){
+  const t=document.getElementById("ndtab"); if(!t) return;
+  let ci=-1; for(let i=0;i<ND.cols.length;i++){const c=ND.cols[i]; if(c.bar) continue; if(c.b<=nowB+1e-6) ci=i; else break;}
+  if(ci!==ND.tabI){ const o=t.querySelector(".tcol.on"); if(o) o.classList.remove("on"); const n=t.querySelector(`.tcol[data-i="${ci}"]`);
+    if(n){n.classList.add("on"); t.scrollTo({left:Math.max(0,n.offsetLeft-t.clientWidth*0.3),behavior:ND.playing?"smooth":"auto"});} else if(ci<0) t.scrollTo({left:0}); ND.tabI=ci; }
+  const ly=document.getElementById("ndlyr"); if(!ly) return;
+  const L=ND.drop&&LYRICS[ND.drop.id];
+  if(L){ let k=-1, n=0; for(const c of ND.cols){ if(c.bar) continue; if(c.b<=nowB+1e-6) k=n; n++; }
+    if(k!==ND.lyrI){ ly.querySelectorAll(".sy").forEach(e=>{const j=+e.dataset.k; e.classList.toggle("past",j<k); e.classList.toggle("on",j===k);});
+      const on=ly.querySelector(".sy.on"); if(on) on.parentElement.scrollIntoView({block:"nearest",behavior:"smooth"}); ND.lyrI=k; } }
+  else { const marks=ly.querySelectorAll(".cp"); if(!marks.length) return;
+    let k=-1; ND.changes.forEach((c,i)=>{ if(c.b<=nowB+1e-6) k=i; });
+    const j=k<0?-1:k%marks.length;
+    if(j!==ND.chI){ marks.forEach((e,i)=>e.classList.toggle("on",i===j)); if(j>=0) marks[j].scrollIntoView({block:"nearest",behavior:"smooth"}); ND.chI=j; } }
 }
 function ndButtons(){
   const p=document.getElementById("ndplay"); if(!p) return;
@@ -948,7 +1055,7 @@ function ndPick(){
   const el=document.getElementById("ndpick"); if(!el) return;
   const cats=[...new Set(DROPS.map(d=>d.cat))]; const rec=S.drops||{};
   el.innerHTML=cats.map(c=>`<div class="ndcat"><span class="small muted">${esc(c)}</span><div class="row">${DROPS.filter(d=>d.cat===c).map(d=>`<button class="chipc ${d.id===ND.sel?"sel":""}" data-drop="${d.id}">${esc(d.t)}${rec[d.id]?` <span class="ndok">✓ ${rec[d.id].best} %</span>`:""}</button>`).join("")}</div></div>`).join("");
-  el.querySelectorAll("[data-drop]").forEach(b=>b.onclick=()=>{ndLoad(b.dataset.drop); ndPick(); ndMeta(); ndDraw(ndNow()); ndInfo(ndNow());});
+  el.querySelectorAll("[data-drop]").forEach(b=>b.onclick=()=>{ndLoad(b.dataset.drop); ndPick(); ndMeta(); ndPanelsInit(); ndDraw(ndNow()); ndInfo(ndNow());});
 }
 function ndMeta(){
   const d=DROPS.find(x=>x.id===ND.sel); const el=document.getElementById("ndmeta"); if(!el||!d) return;
@@ -969,19 +1076,21 @@ function renderNoteDrop(){
     <div class="seg" role="group" aria-label="Mode"><button data-mode="watch" class="${ND.mode==="watch"?"on":""}">Regarder</button><button data-mode="step" class="${ND.mode==="step"?"on":""}">Pas à pas</button></div>
     <button class="btn ghost small" id="ndfs">⛶ Plein écran</button>
    </div>
-   <div class="row small"><label class="stepck"><input type="checkbox" id="ndsound" ${ND.sound?"checked":""}> Son</label><label class="stepck"><input type="checkbox" id="ndnames" ${ND.names?"checked":""}> Noms des notes au lieu des cases</label><label class="stepck"><input type="checkbox" id="ndloop" ${ND.loop?"checked":""}> En boucle</label></div>
+   <div class="row small"><label class="stepck"><input type="checkbox" id="ndsound" ${ND.sound?"checked":""}> Son</label><label class="small muted" for="ndlab">Sur les billes</label><select id="ndlab"><option value="doigt" ${ND.labelMode==="doigt"?"selected":""}>Numéro de doigt</option><option value="case" ${ND.labelMode==="case"?"selected":""}>Numéro de case</option><option value="note" ${ND.labelMode==="note"?"selected":""}>Nom de la note</option></select><label class="stepck"><input type="checkbox" id="ndloop" ${ND.loop?"checked":""}> En boucle</label></div>
    <div class="ndinfo card" id="ndinfo"></div>
-   <p class="small muted">Comme dans une tablature, la corde 1 (Mi aigu) est en haut et la corde 6 (Mi grave) en bas. Chaque corde a sa couleur ; le chiffre est la case (0 = corde à vide). En 1re position, le numéro de case donne aussi le doigt de la main gauche. Espace : lancer / pause, ou « j'ai joué » en pas à pas.</p>
+   <section class="card ndpanel"><div class="sechead"><h2>Tablature</h2><span class="small muted">Elle défile avec la musique</span></div><div class="ndtab" id="ndtab"></div></section>
+   <section class="card ndpanel"><div class="sechead"><h2>Paroles</h2></div><div id="ndlyr"></div></section>
+   <p class="small muted">En haut, la bande <b>main droite</b> : les flèches ↓ ↑ (gratter vers le bas ou le haut) ou les doigts p-i-m-a se jouent quand ils passent la ligne jaune. Sur le manche, la <b>main gauche</b> : chaque bille porte le numéro du doigt à poser (1 index, 2 majeur, 3 annulaire, 4 auriculaire, 0 corde à vide). Comme dans une tablature, la corde 1 (Mi aigu) est en haut. Espace : lancer / pause, ou « j'ai joué » en pas à pas.</p>
   </div>`;
   ND.cv=document.getElementById("ndcv");
-  ndPick(); ndMeta(); ndSize(); ndInfo(ndNow()); ndButtons();
+  ndPick(); ndMeta(); ndPanelsInit(); ndSize(); ndInfo(ndNow()); ndButtons();
   document.getElementById("ndplay").onclick=()=>{ if(ND.playing) ndHalt(); else ndPlay(); };
   document.getElementById("ndack").onclick=ndAck;
-  document.getElementById("ndrestart").onclick=()=>{const was=ND.playing; ndHalt(); ndReset(); if(was) ndPlay(); else {ndDraw(ndNow()); ndInfo(ndNow());}};
+  document.getElementById("ndrestart").onclick=()=>{const was=ND.playing; ndHalt(); ndReset(); ND.tabI=ND.lyrI=ND.chI=-2; if(was) ndPlay(); else {ndDraw(ndNow()); ndInfo(ndNow());}};
   document.getElementById("ndspeed").onchange=e=>{const b=ndNow(); ND.posB=b; ND.t0=performance.now(); stopAll(); ND.speed=parseFloat(e.target.value); ND.next=ndIndexFrom(b);};
   app.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ND.mode=b.dataset.mode; app.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("on",x===b)); ND.posB=ndNow(); ND.t0=performance.now(); ND.waiting=false; ND.stepIdx=ndIndexFrom(ND.posB); ND.next=ND.stepIdx; stopAll(); ND.info=""; ndButtons(); ndInfo(ndNow());});
   document.getElementById("ndsound").onchange=e=>{ND.sound=e.target.checked; if(!ND.sound) stopAll();};
-  document.getElementById("ndnames").onchange=e=>{ND.names=e.target.checked; ndDraw(ndNow());};
+  document.getElementById("ndlab").onchange=e=>{ND.labelMode=e.target.value; ndDraw(ndNow());};
   document.getElementById("ndloop").onchange=e=>{ND.loop=e.target.checked;};
   document.getElementById("ndfs").onclick=()=>{const st=document.getElementById("ndstage"); try{ if(document.fullscreenElement) document.exitFullscreen(); else { const p=st.requestFullscreen&&st.requestFullscreen(); if(p&&p.catch) p.catch(()=>toast("Plein écran indisponible ici")); } }catch(e){toast("Plein écran indisponible ici");}};
   ND.cv.onclick=()=>{ if(ND.waiting) ndAck(); else if(!ND.playing) ndPlay(); };

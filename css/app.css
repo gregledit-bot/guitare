@@ -253,3 +253,23 @@ main>*:nth-child(2){animation-delay:.03s} main>*:nth-child(3){animation-delay:.0
 .btn:active,.chipc:active,.songcard:active,.resume:active,.minirow:active{transform:scale(.97)}
 .ndstage{box-shadow:0 10px 30px rgba(0,0,0,.35)}
 @media (prefers-reduced-motion:reduce){main>*{animation:none}}
+/* Note Drop : tablature et paroles */
+.ndpanel{display:grid;gap:10px}
+.ndtab{display:flex;overflow-x:auto;scroll-snap-type:none;font:600 14px/1 var(--mono);background:#0e1311;border-radius:12px;padding:10px 6px;color:#e7eeea;-webkit-overflow-scrolling:touch}
+.tcol{display:grid;grid-template-rows:18px repeat(6,20px);min-width:30px;text-align:center;border-radius:8px;flex:none}
+.tcol span{display:grid;place-items:center;background:linear-gradient(transparent 9px,rgba(214,207,192,.35) 9px,rgba(214,207,192,.35) 11px,transparent 11px)}
+.tcol span:empty::after{content:""}
+.tcol span.tl{background:none;color:#f6d55c;font:700 12px var(--body)}
+.tcol.tlab{position:sticky;left:0;z-index:1;background:#0e1311;min-width:22px}
+.tcol.tlab span{background:none;font-weight:700}
+.tcol.on{background:rgba(246,213,92,.18)}
+.tcol.on span:not(.tl){color:#f6d55c}
+.tbar{width:2px;flex:none;margin:18px 4px 0;background:rgba(214,207,192,.5);border-radius:1px}
+.lyr{display:grid;gap:6px;max-height:220px;overflow-y:auto;font-size:1.15rem;line-height:1.5}
+.lyr p{margin:0}
+.sy{border-radius:5px;padding:1px 0;transition:background-color .12s,color .12s}
+.sy.past{color:var(--muted)}
+.sy.on{background:var(--accent);color:var(--accent-ink)}
+.chordpro .cp{display:inline-block;font:700 .8rem var(--body);color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:1px 6px;margin:0 3px;vertical-align:super}
+.chordpro .cp.on{background:var(--accent);color:var(--accent-ink)}
+#lyrtxt{width:100%;font:500 .95rem var(--mono)}
